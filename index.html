@@ -1,1 +1,209 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emilio Alonso Espasandín — Audio</title>
+
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 24px;
+    background: transparent;
+    color: #33332f;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .player {
+    width: 100%;
+    max-width: 720px;
+    margin: auto;
+  }
+
+  .track {
+    padding: 20px 0;
+    border-bottom: 1px solid rgba(51,51,47,.18);
+  }
+
+  .track-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 15px;
+  }
+
+  .track-title {
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: .2px;
+  }
+
+  .track-subtitle {
+    margin-top: 4px;
+    font-size: 12px;
+    opacity: .6;
+  }
+
+  button {
+    border: 0;
+    background: none;
+    color: #33332f;
+    cursor: pointer;
+    font-size: 23px;
+    padding: 4px 8px;
+  }
+
+  button:hover { opacity: .55; }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    opacity: .65;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    height: 2px;
+    accent-color: #33332f;
+    cursor: pointer;
+  }
+
+  .track.active .track-title {
+    font-weight: 600;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    .track-title { font-size: 14px; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="player" id="player">
+
+  <div class="track" data-index="0">
+    <div class="track-info">
+      <div>
+        <div class="track-title">Clarinet Concerto — I. Allegro</div>
+        <div class="track-subtitle">Jean Françaix</div>
+      </div>
+      <button class="play" aria-label="Reproducir">▶</button>
+    </div>
+    <div class="progress-row">
+      <span class="current">0:00</span>
+      <input type="range" min="0" max="100" value="0">
+      <span class="duration">0:00</span>
+    </div>
+  </div>
+
+  <div class="track" data-index="1">
+    <div class="track-info">
+      <div>
+        <div class="track-title">Clarinet Concerto — III. Andantino</div>
+        <div class="track-subtitle">Jean Françaix</div>
+      </div>
+      <button class="play" aria-label="Reproducir">▶</button>
+    </div>
+    <div class="progress-row">
+      <span class="current">0:00</span>
+      <input type="range" min="0" max="100" value="0">
+      <span class="duration">0:00</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const tracks = [
+  "audio/Jean%20Fran%C3%A7aix%2C%20Clarinet%20Concerto%20(1%C2%BA%20mov.)%20STEREO.mp3",
+  "audio/Jean%20Fran%C3%A7aix%2C%20Clarinet%20Concerto%20(3%C2%BA%20mov.)%20STEREO.mp3"
+];
+
+const audio = new Audio();
+const items = [...document.querySelectorAll(".track")];
+let currentTrack = -1;
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
+  const min = Math.floor(seconds / 60);
+  const sec = Math.floor(seconds % 60);
+  return min + ":" + String(sec).padStart(2, "0");
+}
+
+function updateButtons() {
+  items.forEach((item, index) => {
+    item.classList.toggle("active", index === currentTrack);
+    item.querySelector(".play").textContent =
+      index === currentTrack && !audio.paused ? "Ⅱ" : "▶";
+  });
+}
+
+function loadTrack(index, autoplay = true) {
+  currentTrack = index;
+  audio.src = tracks[index];
+  audio.load();
+  updateButtons();
+
+  if (autoplay) {
+    audio.play().catch(() => {});
+  }
+}
+
+items.forEach((item, index) => {
+  const button = item.querySelector(".play");
+  const slider = item.querySelector('input[type="range"]');
+
+  button.addEventListener("click", () => {
+    if (currentTrack === index && !audio.paused) {
+      audio.pause();
+    } else if (currentTrack === index) {
+      audio.play();
+    } else {
+      loadTrack(index);
+    }
+    updateButtons();
+  });
+
+  slider.addEventListener("input", () => {
+    if (currentTrack === index && Number.isFinite(audio.duration)) {
+      audio.currentTime = (slider.value / 100) * audio.duration;
+    }
+  });
+});
+
+audio.addEventListener("timeupdate", () => {
+  if (currentTrack < 0) return;
+  const item = items[currentTrack];
+  item.querySelector(".current").textContent = formatTime(audio.currentTime);
+  item.querySelector('input[type="range"]').value =
+    audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+});
+
+audio.addEventListener("loadedmetadata", () => {
+  if (currentTrack < 0) return;
+  items[currentTrack].querySelector(".duration").textContent =
+    formatTime(audio.duration);
+});
+
+audio.addEventListener("ended", () => {
+  if (currentTrack < tracks.length - 1) {
+    loadTrack(currentTrack + 1);
+  } else {
+    updateButtons();
+  }
+});
+
+audio.addEventListener("play", updateButtons);
+audio.addEventListener("pause", updateButtons);
+</script>
+
+</body>
+</html>
