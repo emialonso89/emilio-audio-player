@@ -7,114 +7,126 @@
 <title>Emilio Alonso Espasandín — Audio</title>
 
 <style>
-  * { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
+body {
+  margin: 0;
+  padding: 24px;
+  background: transparent;
+  color: #33332f;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.player {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.track {
+  padding: 22px 0;
+  border-bottom: 1px solid rgba(51,51,47,0.18);
+}
+
+.track-info {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.play {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid #33332f;
+  border-radius: 50%;
+  background: transparent;
+  color: #33332f;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.play:hover {
+  background: #33332f;
+  color: #F0EBE1;
+}
+
+.track-title {
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+}
+
+.track-subtitle {
+  margin-top: 3px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 56px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.progress {
+  flex: 1;
+  min-width: 0;
+  height: 2px;
+  accent-color: #33332f;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
   body {
-    margin: 0;
-    padding: 24px;
-    background: transparent;
-    color: #33332f;
-    font-family: Arial, Helvetica, sans-serif;
-  }
-
-  .player {
-    width: 100%;
-    max-width: 720px;
-    margin: auto;
-  }
-
-  .track {
-    padding: 20px 0;
-    border-bottom: 1px solid rgba(51,51,47,.18);
-  }
-
-  .track-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 15px;
+    padding: 12px;
   }
 
   .track-title {
-    font-size: 15px;
-    line-height: 1.5;
-    letter-spacing: .2px;
+    font-size: 14px;
   }
-
-  .track-subtitle {
-    margin-top: 4px;
-    font-size: 12px;
-    opacity: .6;
-  }
-
-  button {
-    border: 0;
-    background: none;
-    color: #33332f;
-    cursor: pointer;
-    font-size: 23px;
-    padding: 4px 8px;
-  }
-
-  button:hover { opacity: .55; }
-
-  .progress-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 11px;
-    opacity: .65;
-  }
-
-  input[type="range"] {
-    flex: 1;
-    height: 2px;
-    accent-color: #33332f;
-    cursor: pointer;
-  }
-
-  .track.active .track-title {
-    font-weight: 600;
-  }
-
-  @media (max-width: 480px) {
-    body { padding: 12px; }
-    .track-title { font-size: 14px; }
-  }
+}
 </style>
 </head>
 
 <body>
 
-<div class="player" id="player">
+<div class="player">
 
   <div class="track" data-index="0">
     <div class="track-info">
+      <button class="play" aria-label="Reproducir primer movimiento">▶</button>
       <div>
         <div class="track-title">Clarinet Concerto — I. Allegro</div>
         <div class="track-subtitle">Jean Françaix</div>
       </div>
-      <button class="play" aria-label="Reproducir">▶</button>
     </div>
+
     <div class="progress-row">
       <span class="current">0:00</span>
-      <input type="range" min="0" max="100" value="0">
+      <input class="progress" type="range" min="0" max="100" value="0">
       <span class="duration">0:00</span>
     </div>
   </div>
 
   <div class="track" data-index="1">
     <div class="track-info">
+      <button class="play" aria-label="Reproducir tercer movimiento">▶</button>
       <div>
         <div class="track-title">Clarinet Concerto — III. Andantino</div>
         <div class="track-subtitle">Jean Françaix</div>
       </div>
-      <button class="play" aria-label="Reproducir">▶</button>
     </div>
+
     <div class="progress-row">
       <span class="current">0:00</span>
-      <input type="range" min="0" max="100" value="0">
+      <input class="progress" type="range" min="0" max="100" value="0">
       <span class="duration">0:00</span>
     </div>
   </div>
@@ -123,72 +135,83 @@
 
 <script>
 const tracks = [
-  "audio/Jean%20Fran%C3%A7aix%2C%20Clarinet%20Concerto%20(1%C2%BA%20mov.)%20STEREO.mp3",
-  "audio/Jean%20Fran%C3%A7aix%2C%20Clarinet%20Concerto%20(3%C2%BA%20mov.)%20STEREO.mp3"
+  "audio/JF1.mp3",
+  "audio/JF3.mp3"
 ];
 
 const audio = new Audio();
-const items = [...document.querySelectorAll(".track")];
+const items = document.querySelectorAll(".track");
 let currentTrack = -1;
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds)) return "0:00";
-  const min = Math.floor(seconds / 60);
-  const sec = Math.floor(seconds % 60);
-  return min + ":" + String(sec).padStart(2, "0");
+
+  const minutes = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+
+  return minutes + ":" + String(secs).padStart(2, "0");
 }
 
 function updateButtons() {
   items.forEach((item, index) => {
-    item.classList.toggle("active", index === currentTrack);
-    item.querySelector(".play").textContent =
+    const button = item.querySelector(".play");
+
+    button.textContent =
       index === currentTrack && !audio.paused ? "Ⅱ" : "▶";
   });
 }
 
-function loadTrack(index, autoplay = true) {
+function loadTrack(index) {
   currentTrack = index;
   audio.src = tracks[index];
   audio.load();
   updateButtons();
 
-  if (autoplay) {
-    audio.play().catch(() => {});
-  }
+  audio.play().catch(error => {
+    console.error("No se pudo reproducir el audio:", error);
+  });
 }
 
 items.forEach((item, index) => {
   const button = item.querySelector(".play");
-  const slider = item.querySelector('input[type="range"]');
+  const progress = item.querySelector(".progress");
 
   button.addEventListener("click", () => {
-    if (currentTrack === index && !audio.paused) {
-      audio.pause();
-    } else if (currentTrack === index) {
-      audio.play();
+    if (currentTrack === index) {
+      if (audio.paused) {
+        audio.play().catch(error => console.error(error));
+      } else {
+        audio.pause();
+      }
     } else {
       loadTrack(index);
     }
+
     updateButtons();
   });
 
-  slider.addEventListener("input", () => {
+  progress.addEventListener("input", () => {
     if (currentTrack === index && Number.isFinite(audio.duration)) {
-      audio.currentTime = (slider.value / 100) * audio.duration;
+      audio.currentTime = (progress.value / 100) * audio.duration;
     }
   });
 });
 
 audio.addEventListener("timeupdate", () => {
   if (currentTrack < 0) return;
+
   const item = items[currentTrack];
-  item.querySelector(".current").textContent = formatTime(audio.currentTime);
-  item.querySelector('input[type="range"]').value =
+
+  item.querySelector(".current").textContent =
+    formatTime(audio.currentTime);
+
+  item.querySelector(".progress").value =
     audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
 });
 
 audio.addEventListener("loadedmetadata", () => {
   if (currentTrack < 0) return;
+
   items[currentTrack].querySelector(".duration").textContent =
     formatTime(audio.duration);
 });
@@ -203,6 +226,10 @@ audio.addEventListener("ended", () => {
 
 audio.addEventListener("play", updateButtons);
 audio.addEventListener("pause", updateButtons);
+audio.addEventListener("error", () => {
+  console.error("Error cargando el archivo:", audio.src, audio.error);
+});
+
 </script>
 
 </body>
